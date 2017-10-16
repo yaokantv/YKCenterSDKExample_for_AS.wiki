@@ -9,6 +9,8 @@
 
 [5.遥控码库管理](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#5%E9%81%A5%E6%8E%A7%E7%A0%81%E5%BA%93%E7%AE%A1%E7%90%86)
 
+[6.设备定时任务](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#6%E8%AE%BE%E5%A4%87%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1)
+
 ## SDK更新日志
    [更新日志](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97)
 

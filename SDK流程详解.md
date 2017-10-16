@@ -469,3 +469,169 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     【示例代码】
     //开始学习。
     driverControl.startLearn();    
+
+## 5.3 小夜灯（LED灯）控制
+小夜灯既是小苹果LED 灯，可以通过设备控制器打开或关闭小夜灯，但是不能获取小夜灯的开关状态，如果小夜灯是开的，发送命令之后，小夜灯就会关闭。
+
+    【示例代码】
+    //小苹果 小夜灯
+    DeviceController driverControl = new DeviceController(getApplicationContext(), currGizWifiDevice, null);
+    findViewById(R.id.night).setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            driverControl.sendNightLight();
+        }
+    });
+    
+# 6.设备定时任务
+通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
+定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。
+
+
+## 6.1 创建定时任务
+定时任务可以重复执行，也可以只执行一次，重复执行分为按月重复和按周重复。但同时只能指定一种重复方式，即或者不重复或者按周重复或者按月重复。
+使用SDK接口时，按周重复时给变量weekDays传值，按月重复时给monthDays传值，但如果两个变量都传值则只会处理weekDays。
+下面分别以这三种情况举例说明。
+
+### 6.1.1 创建一次性定时任务
+假设我们需要在2017年10月16日早上6点30分开灯。如下代码中，日期和时间想要设置为几月几日几时几分，就设定为对应的值。
+比如我们希望设定的是2017年1月16日早上6点30分，那么date为2017-01-16，time为06:30，其中time是24小时制，date按照示例代码格式传值即可。
+
+    【示例代码】
+    GizDeviceScheduler scheduler = new GizDeviceScheduler(null, "2017-10-16", "06:30", true, "任务名称");   
+    //UID和TOKEN在用户登录时可以获得，code为从Api获得的遥控码
+    YKSchedulerCenter.createScheduler(Constant.UID, Constant.TOKEN, device, scheduler, null, code);
+    
+    //设置回调函数
+    YKSchedulerCenter.setListener(ykDeviceSchedulerCenterListener);
+    //回调函数
+    YKDeviceSchedulerCenterListener ykDeviceSchedulerCenterListener = new YKDeviceSchedulerCenterListener() {
+        @Override
+        public void didUpdateSchedulers(GizWifiErrorCode result, GizWifiDevice schedulerOwner, List<GizDeviceScheduler> schedulerList) {
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                // 定时任务创建成功
+                Logger.e(TAG, "定时任务创建成功");
+            } else {
+                // 创建失败
+                Logger.e(TAG, "创建失败" + result.name() + " --" + result.getResult());
+            }
+        }
+    };
+    
+### 6.1.2 创建按周重复的定时任务
+我们现在让定时任务按周重复执行，现在要每周的周一至周五早上6点30分都开灯。
+
+    【示例代码】
+    List<GizScheduleWeekday> weekDays = new ArrayList<GizScheduleWeekday>();
+    weekDays.add(GizScheduleWeekday.GizScheduleMonday);
+    weekDays.add(GizScheduleWeekday.GizScheduleTuesday);
+    weekDays.add(GizScheduleWeekday.GizScheduleWednesday);
+    weekDays.add(GizScheduleWeekday.GizScheduleThursday);
+    weekDays.add(GizScheduleWeekday.GizScheduleFriday);
+    GizDeviceScheduler scheduler = new GizDeviceScheduler(null, "06:30", weekDays, true, "任务名称");
+    YKSchedulerCenter.createScheduler(Constant.UID, Constant.TOKEN, device, scheduler, null, code);
+    
+### 6.1.3 创建按月重复的定时任务
+我们现在让定时任务按周重复执行，现在要每个月的1号、15号早上6点30分都开灯。
+注意不要同时设置按周重复，如果同时设置了按周重复，按月重复会被忽略。
+
+    【示例代码】
+    List<Integer> monthDays = new ArrayList<>();
+    monthDays.add(1);
+    monthDays.add(15);
+    GizDeviceScheduler scheduler =  scheduler = new GizDeviceScheduler("06:30", null, monthDays, true, "任务名称");
+    YKSchedulerCenter.createScheduler(Constant.UID, Constant.TOKEN, device, scheduler, null, code);
+    
+## 6.2 获取定时任务列表
+创建好定时任务后，可以通过查询得到已经创建好的所有定时任务列表。得到定时任务列表后，可以对已经创建好的定时任务做修改或删除。
+
+    【示例代码】
+     @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_scheduler_list);
+        listView = (ListView) findViewById(R.id.list_view);
+        schedulerAdapter = new SchedulerAdapter();
+        listView.setAdapter(schedulerAdapter);
+        //从设备列表里获取的设备
+        currGizWifiDevice = (GizWifiDevice) getIntent().getParcelableExtra(
+                "GizWifiDevice");
+        // 设置定时任务监听
+        GizDeviceSchedulerCenter.setListener(mListener);
+        // 同步更新设备的定时任务列表，mDevice为在设备列表中得到的设备对象
+        GizDeviceSchedulerCenter.updateSchedulers(Constant.UID, Constant.TOKEN, currGizWifiDevice);
+    }
+
+    GizDeviceSchedulerCenterListener mListener = new GizDeviceSchedulerCenterListener() {
+        @Override
+        public void didUpdateSchedulers(GizWifiErrorCode result, GizWifiDevice schedulerOwner, List<GizDeviceScheduler> schedulerList) {
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                if (schedulerList != null) {
+                    list.clear();
+                    list.addAll(schedulerList);
+                    schedulerAdapter.notifyDataSetChanged();
+                    Log.e(TAG, schedulerList.toString());
+                }
+            } else {
+            }
+        }
+    };
+    
+## 6.3 修改定时任务
+可以修改已经创建好的定时任务。修改时，从获取到的定时任务列表中取出定时任务对象，编辑好要修改的内容。
+注意，一旦定时任务创建好之后，就被分配了一个ID，这个ID是不能被修改的。
+
+    【示例代码】
+    //从任务列表里面获取任务对象
+    GizDeviceScheduler mScheduler = list.get(position);
+    mScheduler.setListener(schedulerListener);
+    mScheduler.setDate("2018-01-16");
+    mScheduler.setTime("09:40");
+    mScheduler.setRemark("任务" + System.currentTimeMillis());
+    // 创建设备的定时任务，mDevice为在设备列表中得到的设备对象
+    switch (which) {
+        case 0:
+            //一次性定时任务
+            break;
+        case 1:
+            //周重复的定时任务
+            List<GizScheduleWeekday> weekDays = new ArrayList<GizScheduleWeekday>();
+            weekDays.add(GizScheduleWeekday.GizScheduleMonday);
+            weekDays.add(GizScheduleWeekday.GizScheduleTuesday);
+            weekDays.add(GizScheduleWeekday.GizScheduleWednesday);
+            weekDays.add(GizScheduleWeekday.GizScheduleThursday);
+            weekDays.add(GizScheduleWeekday.GizScheduleFriday);
+            mScheduler.setWeekdays(weekDays);
+            break;
+        case 2:
+            //我们现在让定时任务按周重复执行，现在要每个月的1号、15号早上6点30分都执行任务。
+            //注意不要同时设置按周重复，如果同时设置了按周重复，按月重复会被忽略。
+            List<Integer> monthDays = new ArrayList<>();
+            monthDays.add(1);
+            monthDays.add(15);
+            mScheduler.setMonthDays(monthDays);
+            break;
+    }
+    //此code为遥控码，需要从API里获取，或者用户将遥控数据存储到本地在获取
+    String code = "019CR9Q+zdAFhasaQ7sPQuzCgZg7GGZHHZzRtQpqkd6KlDR0lK8FOaJdPXqk63EnLFnHLAB//9lDpaPeWJK9nuRg==";
+    YKSchedulerCenter.editScheduler(Constant.UID, Constant.TOKEN, mScheduler, code);
+    
+    //设置回调函数
+    GizDeviceSchedulerListener schedulerListener = new GizDeviceSchedulerListener() {
+        @Override
+        public void didUpdateSchedulerInfo(GizDeviceScheduler scheduler, GizWifiErrorCode result) {
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) { // 接收变更的定时任务信息
+                Log.e(TAG, "修改成功");
+            } else {
+                // 失败处理
+                Log.e(TAG, "修改失败" + result.toString());
+            }
+        }
+    };
+    
+## 6.4 删除定时任务
+在得到的定时任务列表中，找到要删除的定时任务ID，删除定时任务。
+
+    【示例代码】
+    GizDeviceScheduler scheduler = list.get(position);
+    YKSchedulerCenter.deleteScheduler(Constant.UID, Constant.TOKEN, currGizWifiDevice, scheduler);

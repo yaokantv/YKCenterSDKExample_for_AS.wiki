@@ -483,6 +483,37 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
         }
     });
     
+## 5.4 数据透传（小苹果2代）
+
+### 数据发送
+    发送的数据为Byte数组，且数据长度不能大于844.
+    【示例代码】
+    DeviceController driverControl = new DeviceController(getApplicationContext(), currGizWifiDevice, null);
+    findViewById(R.id.trunk).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String data = etTrunk.getText().toString();
+                if (!TextUtils.isEmpty(data)) {
+                    tvTrunkSend.setText(data);
+                    //关键接口
+                    driverControl.sendTrunk(data.getBytes());
+                }
+
+            }
+        });
+### 数据接收
+    接收的数据也为Byte数组，在接收数据之前需要设置一个接收数据的回调接口
+    【示例代码】
+    DeviceController driverControl = new DeviceController(getApplicationContext(), currGizWifiDevice, null);
+    driverControl.setOnTrunkReceiveListener(new OnTrunkReceiveListener() {
+            @Override
+            public void onTrunkReceive(byte[] data) {
+                if (data != null && data.length > 0) {
+                    tvTrunkReceive.setText(Utility.bytesToHexString(data));
+                }
+            }
+        });
+    
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
 定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。

@@ -189,7 +189,7 @@ Android SDK 提供三种登录方式：普通用户登录、手机/邮箱（手�
 
     DeviceManager.instanceDeviceManager(getApplicationContext()).resetPassword(String userName, String password, String code, YKUserAccountType YKUserAccountType.YKUserEmail)
 
-# 3.遥控中心管理
+# 3.小苹果管理
 
 ## 3.1 配置入网
 控制设备前，需要先让设备连到路由器上。连上路由器的设备，如果路由器能接入外网，设备会自动注册到SDK。
@@ -391,7 +391,7 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     【示例代码】
     参数说明
     ctx  :上下文
-    GizWifiDevice：当前使用的遥控中心
+    GizWifiDevice：当前使用的小苹果
     IdeviceControllerListener：需要回调监听
     DeviceController driverControl = new DeviceController(Context ctx, GizWifiDevice device, IDeviceControllerListener listener);
     
@@ -426,7 +426,7 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     }
 
 ### 5.1.2 发送红外码
-根据之前下载的红外遥控码，通过设备控制器就能将红外码发送到遥控中心。
+根据之前下载的红外遥控码，通过设备控制器就能将红外码发送到小苹果。
 
     【示例代码】
     driverControl.sendCMD(code);
@@ -464,7 +464,7 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     }
     
 ### 5.2.2 发送学习指令
-遥控中心接收到App发送过来的学习指令后会进入慢闪状态，学习成功后遥控中心会停止闪烁。
+小苹果接收到App发送过来的学习指令后会进入慢闪状态，学习成功后小苹果会停止闪烁。
 
     【示例代码】
     //开始学习。
@@ -513,6 +513,46 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
                 }
             }
         });
+    
+## 5.5   315/433模块学习（小苹果2代）    
+### 5.5.1 设置回调函数
+在学习之前需要初始化,把监听接口传入，在回调函数里面，如果学习成功，会有相应的数据返回，用户可以把学习到的红外码保存下来。
+
+    【示例代码】
+    //设置回调函数
+    DeviceController. initLearn(LearnCodeListener)；
+    
+    public interface LearnCodeListener {
+        /**
+         * 接收数据
+         */
+        public void didReceiveData(DeviceDataStatus dataStatus, String data) {
+            // TODO Auto-generated method stub
+            switch (dataStatus) {
+                case DATA_LEARNING_SUCCESS_315://315学习成功
+                case DATA_LEARNING_SUCCESS_433://433学习成功
+                    String studyValue = data;//data 表示学习接收到的数据
+                    break;
+                case DATA_LEARNING_FAILED://学习失败
+                    break; 
+                default:
+                    break;
+            }
+        }
+    }
+    
+### 5.5.2 发送学习315/433指令
+小苹果接收到App发送过来的学习指令后会进入慢闪状态，学习成功后小苹果会停止闪烁。
+
+    【示例代码】
+    //开始学习。
+    driverControl.startLearn433or315();
+
+### 5.5.3 发送学习到315/433的遥控码
+根据之前下载的红外遥控码，通过设备控制器就能将红外码发送到小苹果。
+
+    【示例代码】
+    driverControl.send433(studyValue);
     
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。

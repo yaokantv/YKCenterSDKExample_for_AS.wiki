@@ -553,7 +553,12 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 
     【示例代码】
     driverControl.send433(studyValue);
-    
+
+## 5.6 获取小苹果的版本
+
+    【示例代码】
+      public static int getLittleAppleVersion(Context context, GizWifiDevice gizWifiDevice)
+      
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
 定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。

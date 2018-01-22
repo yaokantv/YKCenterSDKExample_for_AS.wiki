@@ -197,7 +197,18 @@ Android SDK 提供三种登录方式：普通用户登录、手机/邮箱（手�
 
 【示例代码】
 
-    DeviceManager.instanceDeviceManager(getApplicationContext()).transAnonymousUser(String name, String psw)
+     DeviceManager.instanceDeviceManager(getApplicationContext()).setGizWifiCallBack(new GizWifiCallBack() {
+            @Override
+            public void didTransAnonymousUser(GizWifiErrorCode result) {
+                super.didTransAnonymousUser(result);
+                if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                // 转换成功
+                } else {
+                // 转换失败
+                }
+            }
+    });
+    DeviceManager.instanceDeviceManager(getApplicationContext()).transAnonymousUser(String name, String psw);
 
 
 # 3.小苹果管理

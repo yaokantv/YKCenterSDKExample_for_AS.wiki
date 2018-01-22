@@ -190,6 +190,16 @@ Android SDK 提供三种登录方式：普通用户登录、手机/邮箱（手�
 
     DeviceManager.instanceDeviceManager(getApplicationContext()).resetPassword(String userName, String password, String code, YKUserAccountType YKUserAccountType.YKUserEmail)
 
+## 2.4 匿名用户转换
+### 2.4.1 匿名用户转换成普通用户
+
+匿名用户转换，可转换为普通用户。注意，待转换的帐号必须是还未注册过的
+
+【示例代码】
+
+    DeviceManager.instanceDeviceManager(getApplicationContext()).transAnonymousUser(String name, String psw)
+
+
 # 3.小苹果管理
 
 ## 3.1 配置入网

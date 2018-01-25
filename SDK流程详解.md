@@ -404,6 +404,111 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
             Log.e(TAG, "ykError:" + ykError.toString());
         }
     });
+
+## 4.5 遥控器一键匹配
+
+遥控器一键匹配的本质是一个将小苹果学习到的红外码上传到云端服务器匹配的过程，该过程分为一下几个步骤：
+
+step1：第一次调用一键匹配接口时，先确认匹配遥控器的类型
+
+    if(遥控器是空调或者汽车多媒体(SDK暂未提供)){
+        key="ok";
+    }else{
+        key="power";
+    }
+
+step2:调用小苹果学习接口
+    
+    driverControl.startLearn();    
+
+step3:学习成功后，调用一键匹配接口将红外码值上传到云端
+
+    @Override
+    public void didReceiveData(DeviceDataStatus dataStatus, String data) {
+        // TODO Auto-generated method stub
+        switch (dataStatus) {
+            case DATA_LEARNING_SUCCESS://学习成功
+                final String studyValue = data;//data 表示学习接收到的数据
+                dialogUtils.sendMessage(ProgressDialogUtils.SHOW);
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        ykanInterface.oneKeyMatched(gizWifiDevice.getMacAddress(), studyValue, tid + "", bid + "", key, OneKeyMatchActivity.this);
+                    }
+                }).start();
+                Toast.makeText(getApplicationContext(), "学习成功", Toast.LENGTH_SHORT).show();
+                break;
+            case DATA_LEARNING_FAILED://学习失败
+                Toast.makeText(getApplicationContext(), "学习失败", Toast.LENGTH_SHORT).show();
+                driverControl.learnStop();
+                break;
+            default:
+                break;
+        }
+    }
+
+step4:解析回调
+
+    @Override
+    public void onSuccess(BaseResult baseResult) {
+        if (isFinishing()) {
+            return;
+        }
+        dialogUtils.sendMessage(ProgressDialogUtils.DISMISS);
+        if (baseResult instanceof OneKeyMatchKey) {
+            key = ((OneKeyMatchKey) baseResult).getNext_cmp_key();
+            showDlg();
+        } else if (baseResult instanceof RemoteControl) {
+            remoteControl = (RemoteControl) baseResult;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    new AlertDialog.Builder(OneKeyMatchActivity.this).setMessage("匹配成功，进入测试").setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            toYKWifiDeviceControlActivity();
+                        }
+                    }).create().show();
+                }
+            });
+        } else if (baseResult instanceof MatchRemoteControlResult) {
+            final MatchRemoteControlResult result = (MatchRemoteControlResult) baseResult;
+            Log.e("tttt", result.toString());
+            if (result != null && result.getRs() != null && result.getRs().size() > 0) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        list.clear();
+                        list.addAll(result.getRs());
+                        controlAdapter.notifyDataSetChanged();
+                    }
+                });
+            }
+        }
+    }
+
+    @Override
+    public void onFail(final YKError ykError) {
+        dialogUtils.sendMessage(ProgressDialogUtils.DISMISS);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                new AlertDialog.Builder(OneKeyMatchActivity.this).setMessage(ykError.getError()).setPositiveButton("确定", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                    }
+                }).create().show();
+            }
+        });
+    }
+
+    回调有四种情况，我们逐一分析。
+    当回调成功时
+    1.如果结果属于OneKeyMatchKey时，则说明要继续匹配下一个键，键值包含在对象里，将全局对象key替换后，重复step2操作。(这里返回的key为英文，[需要翻译成中文的请戳这里](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/%E9%81%A5%E6%8E%A7%E5%99%A8%E5%AF%B9%E5%BA%94%E9%94%AE%E5%90%8D))
+    2.如果结果属于RemoteControl时，则说明匹配成功，这时你只需要把匹配成功的遥控器保存下来就可以了
+    3.如果结果属于MatchRemoteControlResult时，则说明匹配回来的是空调遥控器数组(一般匹配空调都会以数组的形式返回)，数组里面包含遥控器的几个按键，这时你可以用来测试实体家电，测试成功之后再下载完整的遥控器数据。如下图所示![image](https://github.com/yaokantv/YKCenterSDKExample_for_AS/blob/master/app/img/one_key.png)
+    4.除以上3中情况，其他情况均为匹配失败。
     
 # 5.遥控码库管理
 

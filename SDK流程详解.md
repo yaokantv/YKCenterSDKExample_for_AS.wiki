@@ -7,6 +7,7 @@
             android:name="yk_key"
             android:value="ykxxxxx" />
         <!-- yk_key需要向我公司申请 格式为：ykxxxxxx -->
+        <!-- 请注意！！！安卓的appid前面要加yk，IOS的不用！！！ -->
     </application>
 
 ## 1.2 初始化YKSDK
@@ -685,7 +686,19 @@ step4:解析回调
 
     【示例代码】
       public static int getLittleAppleVersion(Context context, GizWifiDevice gizWifiDevice)
-      
+
+## 5.7 获取指定模式的空调码
+    【示例代码】
+      KeyCode keyCode = airEvent.getAirCode(Mode, Speed, WindV, WindH, Temp);
+以下对上面函数的参数进行解释：
+   * getAirCode传入的参数为泛型，分别表示模式、风速、上下扫风、左右扫风、温度；
+   * 模式包含：HOT(制热)、COOL(制冷)、AUTO(自动)、DEHUMIDIFIER(抽湿)、WIND(送风)；
+   * 风速包含：S0(关闭)、S1(一档)、S2(二档)、S3(三档)；
+   * 上下扫风包含：ON(打开)、OFF(关闭)；
+   * 左右扫风包含：ON(打开)、OFF(关闭)；
+   * 温度包含：T16(16度)～T30(30度)；
+   * 注意：如果空调是一代的（remoteControl.getVersion()可以判断空调的版本），是没有风速、上下扫风、左右扫风、这三种的，所以传任何值都是无效的，一代空调只有模式和温度是有效的；
+
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
 定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。

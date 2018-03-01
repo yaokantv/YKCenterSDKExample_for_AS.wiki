@@ -689,8 +689,12 @@ step4:解析回调
 
 ## 5.7 获取指定模式的空调码
     【示例代码】
+      //获取开关键
+      KeyCode keyCode = airEvent.getAirPower(Power power);
+      //获取其他键
       KeyCode keyCode = airEvent.getAirCode(Mode, Speed, WindV, WindH, Temp);
 以下对上面函数的参数进行解释：
+   * getAirPower传入的参数为泛型，表示开关，其包含：ON(打开)、OFF(关闭)；
    * getAirCode传入的参数为泛型，分别表示模式、风速、上下扫风、左右扫风、温度；
    * 模式包含：HOT(制热)、COOL(制冷)、AUTO(自动)、DEHUMIDIFIER(抽湿)、WIND(送风)；
    * 风速包含：S0(关闭)、S1(一档)、S2(二档)、S3(三档)；

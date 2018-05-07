@@ -233,6 +233,7 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
     
 ### 3.1.2 设置回调函数
 
+    //这是旧版的回调方法
     【示例代码】
     @Override
 	public void didSetDeviceOnboarding(GizWifiErrorCode result, String mac,
@@ -246,7 +247,14 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
 		    //入网失败
 		} 
 	} 
-	
+
+   //这是新版的回调方法
+    @Override
+	public void didSetDeviceOnboardingX(GizWifiErrorCode result, GizWifiDevice gizWifiDevice) {
+		
+	}
+   这两个方法用其中一种就可以了。
+
 ### 3.1.3 设置密码并开始入网
 
     【示例代码】
@@ -296,27 +304,22 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 
     【示例代码】
     // 以设备列表中的第一个设备实例为例，为其设置监听
-      if (!Utility.isEmpty(mGizWifiDevice) && !mGizWifiDevice.isBind()) {
-          // 绑定
-          mDeviceManager.bindRemoteDevice(mGizWifiDevice);
-          // 订阅
-          mDeviceManager.setSubscribe(mGizWifiDevice, true);
-          }
+    // 绑定
+    mDeviceManager.bindRemoteDevice(mGizWifiDevice);
+    // 订阅
+    mDeviceManager.setSubscribe(mGizWifiDevice, true);
+           
     
 ### 3.2.3 设备解绑
 已绑定的设备可以解绑，解绑需要APP调用接口完成操作，SDK不支持自动解绑。对于已订阅的设备，解绑成功时会被解除订阅，同时断开设备连接，设备状态也不会再主动上报了。设备解绑后，APP刷新绑定设备列表时就得不到该设备了。
 
     【示例代码】
     GizWifiDevice mGizWifiDevice = wifiDevices.get(position);
-    // 已经绑定的设备才去解绑
-    if (mGizWifiDevice.isBind()) {
-         //取消订阅
-         mDeviceManager.setSubscribe(mGizWifiDevice, false);
-         // 解绑该设备
-         mDeviceManager.unbindDevice(mGizWifiDevice.getDid());
-    } else {
-        toast("该设备未绑定");
-    }
+    //取消订阅
+    mDeviceManager.setSubscribe(mGizWifiDevice, false);
+    // 解绑该设备
+    mDeviceManager.unbindDevice(mGizWifiDevice.getDid());
+    
     
 # 4.遥控器管理
 ## 4.1 初始化

@@ -249,10 +249,12 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
 	} 
 
    //这是新版的回调方法
+
     @Override
 	public void didSetDeviceOnboardingX(GizWifiErrorCode result, GizWifiDevice gizWifiDevice) {
 		
 	}
+
    这两个方法用其中一种就可以了。
 
 ### 3.1.3 设置密码并开始入网

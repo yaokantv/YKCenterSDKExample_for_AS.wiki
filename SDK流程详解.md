@@ -296,13 +296,12 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 
     【示例代码】
     // 以设备列表中的第一个设备实例为例，为其设置监听
-    GizWifiDevice mDevice = null;
-    for (int i = 0; i < deviceList.size(); i++) {
-        mDevice = deviceList[0];
-        mDevice.setListener(mListener);
-        mDevice.setSubscribe(true);
-        break;
-    }
+      if (!Utility.isEmpty(mGizWifiDevice) && !mGizWifiDevice.isBind()) {
+          // 绑定
+          mDeviceManager.bindRemoteDevice(mGizWifiDevice);
+          // 订阅
+          mDeviceManager.setSubscribe(mGizWifiDevice, true);
+          }
     
 ### 3.2.3 设备解绑
 已绑定的设备可以解绑，解绑需要APP调用接口完成操作，SDK不支持自动解绑。对于已订阅的设备，解绑成功时会被解除订阅，同时断开设备连接，设备状态也不会再主动上报了。设备解绑后，APP刷新绑定设备列表时就得不到该设备了。
@@ -311,8 +310,10 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     GizWifiDevice mGizWifiDevice = wifiDevices.get(position);
     // 已经绑定的设备才去解绑
     if (mGizWifiDevice.isBind()) {
-        // 解绑该设备 
-        mDeviceManager.unbindDevice(mGizWifiDevice.etDid()); update(mDeviceManager.getCanUseGizWifiDevice());
+         //取消订阅
+         mDeviceManager.setSubscribe(mGizWifiDevice, false);
+         // 解绑该设备
+         mDeviceManager.unbindDevice(mGizWifiDevice.getDid());
     } else {
         toast("该设备未绑定");
     }

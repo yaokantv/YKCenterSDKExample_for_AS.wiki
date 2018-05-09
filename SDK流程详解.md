@@ -321,7 +321,50 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
     mDeviceManager.setSubscribe(mGizWifiDevice, false);
     // 解绑该设备
     mDeviceManager.unbindDevice(mGizWifiDevice.getDid());
-    
+
+### 3.2.4 设备绑定/解绑/订阅/取消订阅 回调
+
+     【示例代码】
+      private GizWifiCallBack mGizWifiCallBack = new GizWifiCallBack() {
+        @Override
+        public void didUnbindDeviceCd(GizWifiErrorCode result, String did) {
+            super.didUnbindDeviceCd(result, did);
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                // 解绑成功
+                Logger.d(TAG, "解除绑定成功");
+            } else {
+                // 解绑失败
+                Logger.d(TAG, "解除绑定失败");
+            }
+        }
+
+        @Override
+        public void didBindDeviceCd(GizWifiErrorCode result, String did) {
+            super.didBindDeviceCd(result, did);
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                // 绑定成功
+                Logger.d(TAG, "绑定成功");
+            } else {
+                // 绑定失败
+                Logger.d(TAG, "绑定失败");
+            }
+        }
+
+        @Override
+        public void didSetSubscribeCd(GizWifiErrorCode result, GizWifiDevice device, boolean isSubscribed) {
+            super.didSetSubscribeCd(result, device, isSubscribed);
+            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
+                // 解绑成功
+                Logger.d(TAG, (isSubscribed ? "订阅" : "取消订阅") + "成功");
+            } else {
+                // 解绑失败
+                Logger.d(TAG, (isSubscribed ? "订阅" : "取消订阅") + "失败");
+            }
+        }
+
+    };
+    mDeviceManager.setGizWifiCallBack(mGizWifiCallBack);
+
     
 # 4.遥控器管理
 ## 4.1 初始化

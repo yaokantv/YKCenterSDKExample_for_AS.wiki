@@ -904,3 +904,40 @@ step4:解析回调
     【示例代码】
     GizDeviceScheduler scheduler = list.get(position);
     YKSchedulerCenter.deleteScheduler(Constant.UID, Constant.TOKEN, currGizWifiDevice, scheduler);
+
+# 7.场景设置
+
+    【示例代码】
+    findViewById(R.id.download_code_to_device).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ArrayList<String> codes = new ArrayList<>();
+                codes.add("01ym+kFqcNrDziSw3UquVVHUwsc96CupJTtjLuODnem6EQrqZafOd6mnkT7W4o0PBT");
+                codes.add(studyKey);
+                int room = 0;
+                int position = 0;
+                for (String code : codes) {
+                    Message message = sendHandler.obtainMessage();
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("size", codes.size());//遥控码数组的大小
+                    bundle.putInt("room", room);//下载到第几个场景0-8之间
+                    bundle.putInt("position", position);//场景中的第几位0-9之间
+                    bundle.putString("code", code);//码值
+                    message.what = 1;
+                    message.setData(bundle);
+                    sendHandler.sendMessageDelayed(message, position * 500);
+                    position++;
+                }
+            }
+        });
+        
+        Handler sendHandler = new Handler() {
+        @Override
+        public void handleMessage(Message msg) {
+            super.handleMessage(msg);
+            if (msg.what == 1) {
+                Bundle bundle = msg.getData();
+                driverControl.saveCodeInDevice(bundle.getInt("size"), bundle.getInt("room"), bundle.getInt("position"), bundle.getString("code"));
+            }
+        }
+    };

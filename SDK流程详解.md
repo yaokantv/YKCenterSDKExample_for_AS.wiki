@@ -690,7 +690,24 @@ step4:解析回调
                 }
             }
         });
-    
+        if (remoteControl != null && remoteControl.getRcCommand() != null && remoteControl.gettId() != 7) {//普通设备
+            intent = new Intent(MainActivity.this, NormalDeviceActivity.class);
+            try {
+                intent.putExtra("remoteControl", jsonParser.toJson(remoteControl));
+                intent.putExtra("rcCommand", jsonParser.toJson(remoteControl.getRcCommand()));
+            } catch (JSONException e) {
+                Log.e(TAG, "JSONException:" + e.getMessage());
+            }
+            startActivity(intent);
+        } else if (remoteControl != null && remoteControl.getRcCommand() != null && remoteControl.gettId() == 7) {//空调设备
+            intent = new Intent(MainActivity.this, AirDeviceActivity.class);
+            try {
+                intent.putExtra("remoteControl", jsonParser.toJson(remoteControl));
+            } catch (JSONException e) {
+                Log.e(TAG, "JSONException:" + e.getMessage());
+            }
+            startActivity(intent);
+        }    
 ## 5.5   315/433模块学习（小苹果2代）    
 ### 5.5.1 设置回调函数
 在学习之前需要初始化,把监听接口传入，在回调函数里面，如果学习成功，会有相应的数据返回，用户可以把学习到的红外码保存下来。
@@ -904,8 +921,9 @@ step4:解析回调
     【示例代码】
     GizDeviceScheduler scheduler = list.get(position);
     YKSchedulerCenter.deleteScheduler(Constant.UID, Constant.TOKEN, currGizWifiDevice, scheduler);
-
-# 7.场景设置
+    
+# 7.场景
+## 7.1场景设置
 
     【示例代码】
     findViewById(R.id.download_code_to_device).setOnClickListener(new View.OnClickListener() {
@@ -941,3 +959,25 @@ step4:解析回调
             }
         }
     };
+    
+## 7.2删除场景
+
+    【示例代码】
+    findViewById(R.id.delete_device_code).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //删除第几个场景0-8之间
+                driverControl.deleteScene(0);
+            }
+        });
+            
+## 7.3发送场景
+
+    【示例代码】
+    findViewById(R.id.send_scene).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //发送第几个场景0-8之间
+                driverControl.sendScene(0);
+            }
+        });

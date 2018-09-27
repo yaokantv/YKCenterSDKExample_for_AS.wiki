@@ -496,7 +496,7 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
                 if (!TextUtils.isEmpty(data)) {
                     tvTrunkSend.setText(data);
                     //关键接口
-                    driverControl.sendCMD(data.getBytes(), SendType.Trunk);
+                    driverControl.sendCMD(data, SendType.Trunk);
                 }
 
             }

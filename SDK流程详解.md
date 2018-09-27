@@ -430,6 +430,11 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 
     【示例代码】
     driverControl.sendCMD(code, SendType.Infrared);
+    备注：SendType为枚举类型
+    SendType.Infrared 为红外
+    SendType.RadioFrequency 为433/315射频
+    SendType.RadioFrequencySP 为特殊433/315射频
+    SendType.Trunk 为透传
     
 ## 5.2 红外码学习
 ### 5.2.1 设置回调函数
@@ -496,7 +501,7 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
                 if (!TextUtils.isEmpty(data)) {
                     tvTrunkSend.setText(data);
                     //关键接口
-                    driverControl.sendCMD(data, SendType.Trunk);
+                    driverControl.sendCMD(data , SendType.Trunk);
                 }
 
             }

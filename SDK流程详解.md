@@ -7,7 +7,6 @@
             android:name="yk_key"
             android:value="ykxxxxx" />
         <!-- yk_key需要向我公司申请 格式为：ykxxxxxx -->
-        <!-- 请注意！！！安卓的appid前面要加yk，IOS的不用！！！ -->
     </application>
 
 ## 1.2 初始化YKSDK
@@ -36,7 +35,6 @@
 
 ## 2.1 用户注册
 SDK提供三种用户注册方式：手机注册、普通用户注册、邮箱注册。
-### 注意：目前密码由大写，小写，数字和特殊符号组成，四选三，至少选三。
 
 ### 2.1.1 手机注册
 
@@ -191,27 +189,6 @@ Android SDK 提供三种登录方式：普通用户登录、手机/邮箱（手�
 
     DeviceManager.instanceDeviceManager(getApplicationContext()).resetPassword(String userName, String password, String code, YKUserAccountType YKUserAccountType.YKUserEmail)
 
-## 2.4 匿名用户转换
-### 2.4.1 匿名用户转换成普通用户
-
-匿名用户转换，可转换为普通用户。注意，待转换的帐号必须是还未注册过的
-
-【示例代码】
-
-     DeviceManager.instanceDeviceManager(getApplicationContext()).setGizWifiCallBack(new GizWifiCallBack() {
-            @Override
-            public void didTransAnonymousUser(GizWifiErrorCode result) {
-                super.didTransAnonymousUser(result);
-                if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
-                // 转换成功
-                } else {
-                // 转换失败
-                }
-            }
-    });
-    DeviceManager.instanceDeviceManager(getApplicationContext()).transAnonymousUser(String name, String psw);
-
-
 # 3.小苹果管理
 
 ## 3.1 配置入网
@@ -233,7 +210,6 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
     
 ### 3.1.2 设置回调函数
 
-    //这是旧版的回调方法
     【示例代码】
     @Override
 	public void didSetDeviceOnboarding(GizWifiErrorCode result, String mac,
@@ -247,16 +223,7 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
 		    //入网失败
 		} 
 	} 
-
-   //这是新版的回调方法
-
-    @Override
-	public void didSetDeviceOnboardingX(GizWifiErrorCode result, GizWifiDevice gizWifiDevice) {
-		
-	}
-
-   这两个方法用其中一种就可以了。
-
+	
 ### 3.1.3 设置密码并开始入网
 
     【示例代码】
@@ -306,65 +273,26 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 
     【示例代码】
     // 以设备列表中的第一个设备实例为例，为其设置监听
-    // 绑定
-    mDeviceManager.bindRemoteDevice(mGizWifiDevice);
-    // 订阅
-    mDeviceManager.setSubscribe(mGizWifiDevice, true);
-           
+    GizWifiDevice mDevice = null;
+    for (int i = 0; i < deviceList.size(); i++) {
+        mDevice = deviceList[0];
+        mDevice.setListener(mListener);
+        mDevice.setSubscribe(true);
+        break;
+    }
     
 ### 3.2.3 设备解绑
 已绑定的设备可以解绑，解绑需要APP调用接口完成操作，SDK不支持自动解绑。对于已订阅的设备，解绑成功时会被解除订阅，同时断开设备连接，设备状态也不会再主动上报了。设备解绑后，APP刷新绑定设备列表时就得不到该设备了。
 
     【示例代码】
     GizWifiDevice mGizWifiDevice = wifiDevices.get(position);
-    //取消订阅
-    mDeviceManager.setSubscribe(mGizWifiDevice, false);
-    // 解绑该设备
-    mDeviceManager.unbindDevice(mGizWifiDevice.getDid());
-
-### 3.2.4 设备绑定/解绑/订阅/取消订阅 回调
-
-     【示例代码】
-      private GizWifiCallBack mGizWifiCallBack = new GizWifiCallBack() {
-        @Override
-        public void didUnbindDeviceCd(GizWifiErrorCode result, String did) {
-            super.didUnbindDeviceCd(result, did);
-            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
-                // 解绑成功
-                Logger.d(TAG, "解除绑定成功");
-            } else {
-                // 解绑失败
-                Logger.d(TAG, "解除绑定失败");
-            }
-        }
-
-        @Override
-        public void didBindDeviceCd(GizWifiErrorCode result, String did) {
-            super.didBindDeviceCd(result, did);
-            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
-                // 绑定成功
-                Logger.d(TAG, "绑定成功");
-            } else {
-                // 绑定失败
-                Logger.d(TAG, "绑定失败");
-            }
-        }
-
-        @Override
-        public void didSetSubscribeCd(GizWifiErrorCode result, GizWifiDevice device, boolean isSubscribed) {
-            super.didSetSubscribeCd(result, device, isSubscribed);
-            if (result == GizWifiErrorCode.GIZ_SDK_SUCCESS) {
-                // 解绑成功
-                Logger.d(TAG, (isSubscribed ? "订阅" : "取消订阅") + "成功");
-            } else {
-                // 解绑失败
-                Logger.d(TAG, (isSubscribed ? "订阅" : "取消订阅") + "失败");
-            }
-        }
-
-    };
-    mDeviceManager.setGizWifiCallBack(mGizWifiCallBack);
-
+    // 已经绑定的设备才去解绑
+    if (mGizWifiDevice.isBind()) {
+        // 解绑该设备 
+        mDeviceManager.unbindDevice(mGizWifiDevice.etDid()); update(mDeviceManager.getCanUseGizWifiDevice());
+    } else {
+        toast("该设备未绑定");
+    }
     
 # 4.遥控器管理
 ## 4.1 初始化
@@ -454,111 +382,6 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
             Log.e(TAG, "ykError:" + ykError.toString());
         }
     });
-
-## 4.5 遥控器一键匹配
-
-遥控器一键匹配的本质是一个将小苹果学习到的红外码上传到云端服务器匹配的过程，该过程分为一下几个步骤：
-
-step1：第一次调用一键匹配接口时，先确认匹配遥控器的类型
-
-    if(遥控器是空调或者汽车多媒体(SDK暂未提供)){
-        key="ok";
-    }else{
-        key="power";
-    }
-
-step2:调用小苹果学习接口
-    
-    driverControl.startLearn();    
-
-step3:学习成功后，调用一键匹配接口将红外码值上传到云端
-
-    @Override
-    public void didReceiveData(DeviceDataStatus dataStatus, String data) {
-        // TODO Auto-generated method stub
-        switch (dataStatus) {
-            case DATA_LEARNING_SUCCESS://学习成功
-                final String studyValue = data;//data 表示学习接收到的数据
-                dialogUtils.sendMessage(ProgressDialogUtils.SHOW);
-                new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        ykanInterface.oneKeyMatched(gizWifiDevice.getMacAddress(), studyValue, tid + "", bid + "", key, OneKeyMatchActivity.this);
-                    }
-                }).start();
-                Toast.makeText(getApplicationContext(), "学习成功", Toast.LENGTH_SHORT).show();
-                break;
-            case DATA_LEARNING_FAILED://学习失败
-                Toast.makeText(getApplicationContext(), "学习失败", Toast.LENGTH_SHORT).show();
-                driverControl.learnStop();
-                break;
-            default:
-                break;
-        }
-    }
-
-step4:解析回调
-
-    @Override
-    public void onSuccess(BaseResult baseResult) {
-        if (isFinishing()) {
-            return;
-        }
-        dialogUtils.sendMessage(ProgressDialogUtils.DISMISS);
-        if (baseResult instanceof OneKeyMatchKey) {
-            key = ((OneKeyMatchKey) baseResult).getNext_cmp_key();
-            showDlg();
-        } else if (baseResult instanceof RemoteControl) {
-            remoteControl = (RemoteControl) baseResult;
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    new AlertDialog.Builder(OneKeyMatchActivity.this).setMessage("匹配成功，进入测试").setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            toYKWifiDeviceControlActivity();
-                        }
-                    }).create().show();
-                }
-            });
-        } else if (baseResult instanceof MatchRemoteControlResult) {
-            final MatchRemoteControlResult result = (MatchRemoteControlResult) baseResult;
-            Log.e("tttt", result.toString());
-            if (result != null && result.getRs() != null && result.getRs().size() > 0) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        list.clear();
-                        list.addAll(result.getRs());
-                        controlAdapter.notifyDataSetChanged();
-                    }
-                });
-            }
-        }
-    }
-
-    @Override
-    public void onFail(final YKError ykError) {
-        dialogUtils.sendMessage(ProgressDialogUtils.DISMISS);
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                new AlertDialog.Builder(OneKeyMatchActivity.this).setMessage(ykError.getError()).setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                }).create().show();
-            }
-        });
-    }
-
-回调有四种情况，我们逐一分析。
-当回调成功时
-* 1.如果结果属于OneKeyMatchKey时，则说明要继续匹配下一个键，键值包含在对象里，将全局对象key替换后，重复step2操作。(这里返回的key为英文，[需要翻译成中文的请戳这里](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/%E9%81%A5%E6%8E%A7%E5%99%A8%E5%AF%B9%E5%BA%94%E9%94%AE%E5%90%8D))
-* 2.如果结果属于RemoteControl时，则说明匹配成功，这时你只需要把匹配成功的遥控器保存下来就可以了
-* 3.如果结果属于MatchRemoteControlResult时，则说明匹配回来的是空调遥控器数组(一般匹配空调都会以数组的形式返回)，数组里面包含遥控器的几个按键，这时你可以用来测试实体家电，测试成功之后再下载完整的遥控器数据。如下图所示![image](https://github.com/yaokantv/YKCenterSDKExample_for_AS/blob/master/app/img/one_key.png)
-* 4.除以上3中情况，其他情况均为匹配失败。
     
 # 5.遥控码库管理
 
@@ -606,7 +429,7 @@ step4:解析回调
 根据之前下载的红外遥控码，通过设备控制器就能将红外码发送到小苹果。
 
     【示例代码】
-    driverControl.sendCMD(code);
+    driverControl.sendCMD(code, SendType.Infrared);
     
 ## 5.2 红外码学习
 ### 5.2.1 设置回调函数
@@ -673,7 +496,7 @@ step4:解析回调
                 if (!TextUtils.isEmpty(data)) {
                     tvTrunkSend.setText(data);
                     //关键接口
-                    driverControl.sendTrunk(data.getBytes());
+                    driverControl.sendCMD(data.getBytes(), SendType.Trunk);
                 }
 
             }
@@ -690,24 +513,7 @@ step4:解析回调
                 }
             }
         });
-        if (remoteControl != null && remoteControl.getRcCommand() != null && remoteControl.gettId() != 7) {//普通设备
-            intent = new Intent(MainActivity.this, NormalDeviceActivity.class);
-            try {
-                intent.putExtra("remoteControl", jsonParser.toJson(remoteControl));
-                intent.putExtra("rcCommand", jsonParser.toJson(remoteControl.getRcCommand()));
-            } catch (JSONException e) {
-                Log.e(TAG, "JSONException:" + e.getMessage());
-            }
-            startActivity(intent);
-        } else if (remoteControl != null && remoteControl.getRcCommand() != null && remoteControl.gettId() == 7) {//空调设备
-            intent = new Intent(MainActivity.this, AirDeviceActivity.class);
-            try {
-                intent.putExtra("remoteControl", jsonParser.toJson(remoteControl));
-            } catch (JSONException e) {
-                Log.e(TAG, "JSONException:" + e.getMessage());
-            }
-            startActivity(intent);
-        }    
+    
 ## 5.5   315/433模块学习（小苹果2代）    
 ### 5.5.1 设置回调函数
 在学习之前需要初始化,把监听接口传入，在回调函数里面，如果学习成功，会有相应的数据返回，用户可以把学习到的红外码保存下来。
@@ -746,29 +552,14 @@ step4:解析回调
 根据之前下载的红外遥控码，通过设备控制器就能将红外码发送到小苹果。
 
     【示例代码】
-    driverControl.send433(studyValue);
+    driverControl.sendCMD(studyValue,SendType.RadioFrequency);
 
 ## 5.6 获取小苹果的版本
 
     【示例代码】
       public static int getLittleAppleVersion(Context context, GizWifiDevice gizWifiDevice)
 
-## 5.7 获取指定模式的空调码
-    【示例代码】
-      //获取开关键
-      KeyCode keyCode = airEvent.getAirPower(Power power);
-      //获取其他键
-      KeyCode keyCode = airEvent.getAirCode(Mode, Speed, WindV, WindH, Temp);
-以下对上面函数的参数进行解释：
-   * getAirPower传入的参数为泛型，表示开关，其包含：ON(打开)、OFF(关闭)；
-   * getAirCode传入的参数为泛型，分别表示模式、风速、上下扫风、左右扫风、温度；
-   * 模式包含：HOT(制热)、COOL(制冷)、AUTO(自动)、DEHUMIDIFIER(抽湿)、WIND(送风)；
-   * 风速包含：S0(关闭)、S1(一档)、S2(二档)、S3(三档)；
-   * 上下扫风包含：ON(打开)、OFF(关闭)；
-   * 左右扫风包含：ON(打开)、OFF(关闭)；
-   * 温度包含：T16(16度)～T30(30度)；
-   * 注意：如果空调是一代的（remoteControl.getVersion()可以判断空调的版本），是没有风速、上下扫风、左右扫风、这三种的，所以传任何值都是无效的，一代空调只有模式和温度是有效的；
-
+    
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
 定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。
@@ -921,6 +712,7 @@ step4:解析回调
     【示例代码】
     GizDeviceScheduler scheduler = list.get(position);
     YKSchedulerCenter.deleteScheduler(Constant.UID, Constant.TOKEN, currGizWifiDevice, scheduler);
+    
     
 # 7.场景
 ## 7.1场景设置

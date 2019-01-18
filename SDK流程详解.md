@@ -649,7 +649,109 @@ APP得到设备列表后，给设备设置监听后，可以订阅设备。已�
 如下图所示![image](https://github.com/yaokantv/YKCenterSDKExample_for_AS/blob/master/app/img/one_key.png)
 
 4.除以上3中情况，其他情况均为匹配失败。
-    
+
+## 5.7 全键匹配
+
+全键匹配是比[逐个匹配](https://github.com/yaokantv/YKCenterSDKExample_for_AS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#43-%E6%A0%B9%E6%8D%AE%E5%93%81%E7%89%8Cid%E5%92%8C%E8%AE%BE%E5%A4%87%E7%B1%BB%E5%9E%8B%E8%8E%B7%E5%8F%96%E5%8C%B9%E9%85%8D%E7%9A%84%E9%81%A5%E6%8E%A7%E5%99%A8%E5%AF%B9%E8%B1%A1%E9%9B%86%E5%90%88)更为智能的匹配遥控器的方法，主要分为以下几个步骤。
+
+- **1.获取匹配数据 MatchHelper.STEP_GET_ALL_CTRL；**
+- **2.测试红外码 MatchHelper.STEP_TEST_CODE；**
+- **3.获取非空调数据匹配 MatchHelper.STEP_ALL_KEY_MATCH；**
+- **4.获取空调数据匹配 MatchHelper.STEP_ALL_KEY_MATCH_AIR；**
+- **5.下载匹配成功的码库 MatchHelper.STEP_DOWNLOAD_CTRL；**
+
+### 5.7.1 获取匹配数据
+
+#### **1.用户首先要根据设备的类型和品牌ID来获取该品牌下的所有匹配数据**
+
+   
+```
+MatchHelper helper = new MatchHelper(AllKeyMatchActivity.this).mac(gizWifiDevice.getMacAddress()).type(String.valueOf(tid)).bid(String.valueOf(bid)).control(driverControl).listener(this);
+helper.start();
+```
+**设置回调接口**
+```
+/**
+ * 数据加载开始的回调
+ * @param step 当前的步骤
+ */
+void onLoadData(int step);
+/**
+ * 数据加载结果的回调
+ * @param step    当前的步骤
+ * @param s       是否加载成功
+ * @param ykError 错误的原因
+ */
+void loadResult(int step, boolean s, YKError ykError);
+/**
+ * 根据返回的步骤和对象刷新UI和数据的回调
+ * @param step 当前的步骤
+ * @param o    消息对象
+ */
+void updateMsg(int step, Object o);
+```
+
+#### 2.测试红外码
+
+
+```
+//匹配当前按键
+helper.test();
+如果匹配不成功，调用下面方法换下一组码，继续调用test()方法
+helper.next();
+next()方法会过滤掉含有相同码值的遥控器
+在updateMsg()回调中有当前测试的遥控设备名称、型号等信息
+如果匹配成功，调用helper.startAllKeyMatch()方法进入全键匹配，SDK会判断是进入非空调数据匹配还是进入空调数据匹配。
+如果想重新匹配，可调用helper.reset()方法
+
+```
+
+#### 3.获取非空调数据匹配
+
+在调用helper.startAllKeyMatch()方法成功后，会在updateMsg()回调中返回非空调设备所有的按键名称、键值,用户根据键值调用test(String key)方法进行全键匹配，如果匹配不成功，调用next()找下一组码
+
+
+```
+gv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+    @Override
+    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+        String key = codeKeys.get(position).getKey();
+        helper.test(key);
+    }
+});
+helper.next();
+```
+
+
+#### 4.获取空调数据匹配
+在调用helper.startAllKeyMatch()方法成功后，调用test(AirConCatogery，boolean)方法测试空调按键，AirConCatogery为枚举类型，包含开关、模式、风量等，
+
+```
+//开关
+helper.test(AirConCatogery.Power, true);
+//模式
+helper.test(AirConCatogery.Mode, true);
+//风量
+helper.test(AirConCatogery.Speed, true);
+//上下扫风
+helper.test(AirConCatogery.WindUp, true);
+//左右扫风
+helper.test(AirConCatogery.WindLeft, true);
+//温度加
+helper.test(AirConCatogery.Temp, true);
+//温度减
+helper.test(AirConCatogery.Temp, false);
+```
+
+####  5.下载匹配成功的码库
+
+```
+helper.downloadCtrl();
+```
+
+#### 6.全键匹配流程图
+![image](https://github.com/yaokantv/YKCenterSDKExample_for_AS/blob/master/app/img/all_key_match.jpg)
+
 # 6.设备定时任务
 通过给设备设置定时任务，可以让设备在预定的日期和时间执行某些操作。这些操作可以在一个月内的某几天重复，也可以在一周内的某几天重复。
 定时任务可以先设定好，然后在任何时候开始执行或停止执行。定时任务创建时默认开启。

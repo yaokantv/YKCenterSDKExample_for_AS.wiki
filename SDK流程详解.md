@@ -691,7 +691,7 @@ void loadResult(int step, boolean s, YKError ykError);
 void updateMsg(int step, Object o);
 ```
 
-#### 2.测试红外码
+### 5.7.2 测试红外码
 
 
 ```
@@ -706,7 +706,7 @@ next()方法会过滤掉含有相同码值的遥控器
 
 ```
 
-#### 3.获取非空调数据匹配
+### 5.7.3 获取非空调数据匹配
 
 在调用helper.startAllKeyMatch()方法成功后，会在updateMsg()回调中返回非空调设备所有的按键名称、键值,用户根据键值调用test(String key)方法进行全键匹配，如果匹配不成功，调用next()找下一组码
 
@@ -723,7 +723,7 @@ helper.next();
 ```
 
 
-#### 4.获取空调数据匹配
+### 5.7.4 获取空调数据匹配
 在调用helper.startAllKeyMatch()方法成功后，调用test(AirConCatogery，boolean)方法测试空调按键，AirConCatogery为枚举类型，包含开关、模式、风量等，
 
 ```
@@ -743,13 +743,13 @@ helper.test(AirConCatogery.Temp, true);
 helper.test(AirConCatogery.Temp, false);
 ```
 
-####  5.下载匹配成功的码库
+### 5.7.5 下载匹配成功的码库
 
 ```
 helper.downloadCtrl();
 ```
 
-#### 6.全键匹配流程图
+### 5.7.6 全键匹配流程图
 ![image](https://github.com/yaokantv/YKCenterSDKExample_for_AS/blob/master/app/img/all_key_match.jpg)
 
 # 6.设备定时任务

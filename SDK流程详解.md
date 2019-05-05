@@ -233,6 +233,11 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
     workSSID ：wifi 设备的ssid
     workSSIDPsw ：wifi 密码
     
+	
+### 3.1.4 停止设备配网
+
+    【示例代码】
+    deviceConfig.stopDeviceOnboarding();  
 
 ## 3.2设备发现和订阅部分
 

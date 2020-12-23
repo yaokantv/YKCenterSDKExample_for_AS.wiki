@@ -14,6 +14,8 @@
     YkanSDKManager.init(Context ctx, InitYkanListener initYkanListener);
     // 设置Log信息是否打印
     YkanSDKManager.getInstance().setLogger(true);
+    // 设置监听回调
+    DeviceManager.instanceDeviceManager(this).setGizWifiCallBack();
     
     在InitYkanListener里面设置初始化的回调
     @Override
